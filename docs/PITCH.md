@@ -18,7 +18,7 @@ A resume can match every keyword in a job description and still fall apart in an
 
 The analysis runs inside the browser. There is no account, no API key, and no resume text sent to a server. That privacy choice matters because resumes contain personal data.”
 
-Click **Check my evidence**.
+Click **Show me the proof**.
 
 ## 1:10–2:10 — Show the complete workflow
 
