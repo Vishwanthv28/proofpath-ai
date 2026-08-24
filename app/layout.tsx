@@ -5,7 +5,7 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://proofpath-ai.saitejavulli11.chatgpt.site"),
   title: "ProofPath AI",
   description: "An explainable AI career evidence coach that maps job requirements to grounded resume proof without fabricating experience.",
-  authors: [{ name: "Vishwanth Vulli", url: "mailto:vishwanthvulli@gmail.com" }],
+  authors: [{ name: "Vishwanth Vulli", url: "mailto:vullivishwanth@gmail.com" }],
   creator: "Vishwanth Vulli",
   publisher: "Vishwanth Vulli",
   openGraph: {
