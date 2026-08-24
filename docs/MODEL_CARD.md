@@ -49,5 +49,5 @@ False positives are treated as more harmful than false negatives. A vague real a
 
 ## Owner
 
-Vishwanth Vulli · [vishwanthvulli@gmail.com](mailto:vishwanthvulli@gmail.com)
+Vishwanth Vulli · [vullivishwanth@gmail.com](mailto:vullivishwanth@gmail.com)
 
