@@ -50,7 +50,7 @@ export default function Home() {
 
   function exportReport() {
     const rows = result.requirements.map((item) => `| ${item.skill} | ${item.priority} | ${statusLabels[item.status]} | ${item.confidence}% | ${item.evidence.replace(/\|/g, "/")} |`).join("\n");
-    const report = `# ProofPath AI — Evidence Report\n\nGenerated locally on ${new Date().toLocaleDateString()}\n\n## Role alignment\n\n- Fit score: ${result.score}/100\n- Must-have coverage: ${result.mustHaveCoverage}%\n- Evidence health: ${result.evidenceHealth}%\n- Model confidence: ${result.confidence}%\n- Evidence model: ${MODEL_INFO.name}\n- Decision threshold: ${MODEL_INFO.decisionThreshold}%\n\n## Requirement map\n\n| Requirement | Priority | Verdict | Confidence | Evidence |\n|---|---|---|---|---|\n${rows}\n\n## Guardrails\n\n${result.guardrails.map((item) => `- ${item}`).join("\n")}\n\n## Next actions\n\n${result.nextActions.map((item, index) => `${index + 1}. ${item}`).join("\n")}\n\n## Interview practice\n\n${result.interviewQuestions.map((item) => `- ${item}`).join("\n")}\n\n---\nBuilt by Vishwanth Vulli · vishwanthvulli@gmail.com\n`;
+    const report = `# ProofPath AI — Evidence Report\n\nGenerated locally on ${new Date().toLocaleDateString()}\n\n## Role alignment\n\n- Fit score: ${result.score}/100\n- Must-have coverage: ${result.mustHaveCoverage}%\n- Evidence health: ${result.evidenceHealth}%\n- Model confidence: ${result.confidence}%\n- Evidence model: ${MODEL_INFO.name}\n- Decision threshold: ${MODEL_INFO.decisionThreshold}%\n\n## Requirement map\n\n| Requirement | Priority | Verdict | Confidence | Evidence |\n|---|---|---|---|---|\n${rows}\n\n## Guardrails\n\n${result.guardrails.map((item) => `- ${item}`).join("\n")}\n\n## Next actions\n\n${result.nextActions.map((item, index) => `${index + 1}. ${item}`).join("\n")}\n\n## Interview practice\n\n${result.interviewQuestions.map((item) => `- ${item}`).join("\n")}\n\n---\nBuilt by Vishwanth Vulli · vullivishwanth@gmail.com\n`;
     const url = URL.createObjectURL(new Blob([report], { type: "text/markdown" }));
     const anchor = document.createElement("a");
     anchor.href = url;
@@ -216,7 +216,7 @@ export default function Home() {
             I chose a small, inspectable model because trust matters more here than sounding magical. The analysis runs
             in the browser, the threshold is documented, and the known miss remains visible.
           </p>
-          <div className="signature"><span>Built by</span><strong>Vishwanth Vulli</strong><a href="mailto:vishwanthvulli@gmail.com">vishwanthvulli@gmail.com</a></div>
+          <div className="signature"><span>Built by</span><strong>Vishwanth Vulli</strong><a href="mailto:vullivishwanth@gmail.com">vullivishwanth@gmail.com</a></div>
         </div>
       </section>
 
@@ -232,7 +232,7 @@ export default function Home() {
 
       <footer className="shell">
         <a className="brand footer-brand" href="#workspace"><span className="brand-mark">P</span><span>ProofPath AI</span></a>
-        <p>Built by Vishwanth Vulli · <a href="mailto:vishwanthvulli@gmail.com">vishwanthvulli@gmail.com</a><br />Grounded guidance. No fabricated experience. No resume data leaves your device.</p>
+        <p>Built by Vishwanth Vulli · <a href="mailto:vullivishwanth@gmail.com">vullivishwanth@gmail.com</a><br />Grounded guidance. No fabricated experience. No resume data leaves your device.</p>
         <a href="#workspace">Run another analysis ↑</a>
       </footer>
     </main>
