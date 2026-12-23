@@ -2,7 +2,7 @@
 
 **Know what your resume proves—before a recruiter decides.**
 
-[Try the live product](https://proofpath-ai.saitejavulli11.chatgpt.site)
+[Try the live product](https://proofpath-ai-two.vercel.app)
 
 I built ProofPath AI because keyword-matching tools can tell a student what is missing, but not what their resume can honestly defend. ProofPath maps a target role to exact resume evidence, separates demonstrated work from unsupported claims, and turns gaps into practical next steps. It never rewrites a gap as experience the candidate does not have.
 
