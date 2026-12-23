@@ -2,7 +2,7 @@
 
 ## System goal
 
-ProofPath AI answers one bounded question: **which requirements in a target role are supported by evidence in the candidate's resume?** It does not generate new resume claims or predict whether someone will be hired.
+ProofPath AI answers one bounded question: **which requirements in a target role are supported by evidence in the candidate's resume?** It does not invent resume claims or predict whether someone will be hired.
 
 ## Processing pipeline
 
@@ -40,17 +40,24 @@ ProofPath AI answers one bounded question: **which requirements in a target role
    - Exports the current analysis as Markdown.
    - Sends no resume data to a server.
 
+7. **Optional AI draft**
+   - Sends one resume line and one skill to `/api/draft` when the user clicks.
+   - The server calls the configured language model, then `lib/grounding.ts` checks the reply.
+   - Drafts with new numbers or new ontology skills are blocked. A line with no action needs a `[blank]`.
+   - Limits each client to 8 drafts a minute per server instance.
+
 ## Trust boundaries
 
 | Boundary | Choice | Reason |
 |---|---|---|
-| Browser → network | No resume request | Avoid storing sensitive candidate data |
+| Browser → network | None for analysis; one line for an AI draft, on click | Keep sensitive candidate data local |
+| Language model → user | Draft must pass the grounding check | Prevent invented experience |
 | Parser → classifier | Supported ontology + exact mention | Prevent unrelated context from becoming evidence |
 | Classifier → verdict | 68% threshold + safety gates | Preserve precision and inspectability |
 | Verdict → planner | Structured statuses only | Prevent the planner from inventing experience |
 | Score → user | Evidence sentence + reason | A score without an explanation is not actionable |
 
-## Why hybrid instead of a large API model?
+## Why is the verdict not made by a large API model?
 
 The ontology gives exact, debuggable requirement matching. The small logistic classifier learns the shape of a credible evidence sentence without exposing resume text to a remote service. Safety rules then bound what the statistical output is allowed to claim.
 

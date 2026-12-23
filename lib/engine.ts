@@ -72,15 +72,27 @@ const SKILLS: SkillDefinition[] = [
   { id: "azure", label: "Azure", category: "cloud", aliases: ["microsoft azure", "azure"] },
   { id: "gcp", label: "GCP", category: "cloud", aliases: ["google cloud platform", "gcp"] },
   { id: "git", label: "Git", category: "practice", aliases: ["git", "github"] },
-  { id: "rest", label: "REST APIs", category: "practice", aliases: ["rest api", "restful api", "rest apis", "restful services"] },
+  { id: "rest", label: "REST APIs", category: "practice", aliases: ["rest api", "restful api", "rest apis", "restful apis", "restful services"] },
   { id: "microservices", label: "Microservices", category: "practice", aliases: ["microservices", "microservice architecture"] },
   { id: "testing", label: "Automated Testing", category: "practice", aliases: ["unit testing", "integration testing", "automated testing", "junit"] },
   { id: "cicd", label: "CI/CD", category: "practice", aliases: ["ci/cd", "continuous integration", "github actions"] },
   { id: "ml", label: "Machine Learning", category: "ai", aliases: ["machine learning", "ml models", "predictive model"] },
-  { id: "llm", label: "LLMs", category: "ai", aliases: ["large language models", "llm", "llms", "generative ai"] },
+  { id: "llm", label: "LLMs", category: "ai", aliases: ["large language models", "llm", "llms", "large language model", "generative ai", "genai", "gen ai"], adjacent: ["llmapi", "rag", "langchain"] },
   { id: "pytorch", label: "PyTorch", category: "ai", aliases: ["pytorch", "torch"] },
   { id: "tensorflow", label: "TensorFlow", category: "ai", aliases: ["tensorflow", "keras"] },
   { id: "rag", label: "RAG", category: "ai", aliases: ["retrieval augmented generation", "retrieval-augmented generation", "rag"] },
+  { id: "llmapi", label: "LLM APIs", category: "ai", aliases: ["openai", "openai api", "anthropic", "claude api", "gemini api", "llm api", "llm apis"] },
+  { id: "langchain", label: "LangChain / LangGraph", category: "ai", aliases: ["langchain", "langgraph"] },
+  { id: "vectordb", label: "Vector Databases", category: "ai", aliases: ["vector database", "vector databases", "vector db", "pinecone", "chromadb", "pgvector", "weaviate", "qdrant", "faiss"] },
+  { id: "prompting", label: "Prompt Engineering", category: "ai", aliases: ["prompt engineering", "prompt design"] },
+  { id: "agents", label: "AI Agents", category: "ai", aliases: ["ai agent", "ai agents", "llm agents", "agentic", "agentic ai"] },
+  { id: "express", label: "Express", category: "framework", aliases: ["express.js", "expressjs"] },
+  { id: "htmlcss", label: "HTML / CSS", category: "framework", aliases: ["html", "html5", "css", "css3"] },
+  { id: "tailwind", label: "Tailwind CSS", category: "framework", aliases: ["tailwind", "tailwindcss"] },
+  { id: "graphql", label: "GraphQL", category: "practice", aliases: ["graphql"] },
+  { id: "websockets", label: "WebSockets", category: "practice", aliases: ["websocket", "websockets"] },
+  { id: "supabase", label: "Supabase", category: "data", aliases: ["supabase"] },
+  { id: "firebase", label: "Firebase", category: "data", aliases: ["firebase", "firestore"] },
 ];
 
 const ACTION_VERBS = /\b(built|developed|designed|implemented|deployed|created|optimized|improved|scaled|integrated|tested|owned|led|reduced|increased|automated|trained|containerized|collaborated)\b/i;
@@ -182,8 +194,33 @@ function containsAlias(text: string, alias: string) {
   return text.includes(` ${clean} `) || text.includes(` ${clean},`) || text.includes(` ${clean}.`) || text.includes(` ${clean}/`);
 }
 
+// Text copied from a PDF breaks one bullet over several lines. A line that starts
+// in lowercase continues the previous line unless that line already ended.
+export function joinWrappedLines(text: string) {
+  const lines: string[] = [];
+  for (const raw of text.split(/\r?\n/)) {
+    const line = raw.trim();
+    const previous = lines[lines.length - 1];
+    if (previous && /^[a-z]/.test(line) && !/[.!?:]$/.test(previous)) {
+      lines[lines.length - 1] = `${previous} ${line}`;
+    } else {
+      lines.push(line);
+    }
+  }
+  return lines.join("\n");
+}
+
+export function skillsIn(text: string) {
+  const clean = normalized(text);
+  return SKILLS.filter((skill) => skill.aliases.some((alias) => containsAlias(clean, alias)));
+}
+
+export function hasActionVerb(text: string) {
+  return ACTION_VERBS.test(text);
+}
+
 function sentences(text: string) {
-  return text
+  return joinWrappedLines(text)
     .split(/(?<=[.!?])\s+|\n+/)
     .map((value) => value.trim())
     .filter(Boolean);
@@ -272,8 +309,7 @@ function credit(status: EvidenceStatus) {
 
 export function analyzeResume(resume: string, job: string): AnalysisResult {
   const start = typeof performance !== "undefined" ? performance.now() : Date.now();
-  const jobNormalized = normalized(job);
-  const extracted = SKILLS.filter((skill) => skill.aliases.some((alias) => containsAlias(jobNormalized, alias)));
+  const extracted = skillsIn(job);
   const requirements = extracted.map((skill) => {
     const requirement = sentenceFor(job, skill.aliases) || `${skill.label} is requested.`;
     const evidence = statusFor(resume, skill);

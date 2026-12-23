@@ -33,7 +33,7 @@ These metrics describe one narrow classification task. They do not represent hir
 
 ## Privacy
 
-Training data is synthetic. At inference time, resume and job-description text remain in the browser. No personal resume content is sent to a model provider or application server.
+Training data is synthetic. At inference time, resume and job-description text remain in the browser. This classifier sends nothing to a model provider or server. The separate AI draft feature sends one resume line when the user clicks its button.
 
 ## Limitations
 
