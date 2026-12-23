@@ -16,7 +16,7 @@ A resume can match every keyword in a job description and still fall apart in an
 
 “A candidate pastes a resume and a target job description. This demo uses work from my OrderFlow project, so the evidence is concrete: Java, Spring Boot, Kafka, Docker, and React.
 
-The analysis runs inside the browser. There is no account, no API key, and no resume text sent to a server. That privacy choice matters because resumes contain personal data.”
+The analysis runs inside the browser. There is no account, and the analysis sends no resume text to a server. That privacy choice matters because resumes contain personal data.”
 
 Click **Show me the proof**.
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import DraftCoach from "./draft-coach";
 import { AnalysisResult, MODEL_INFO, SAMPLE_JOB, SAMPLE_RESUME, analyzeResume, runEvaluation } from "../lib/engine";
 
 const statusLabels = {
@@ -12,12 +13,12 @@ const statusLabels = {
 
 const EVALUATION = runEvaluation();
 
-function ScoreRing({ score }: { score: number }) {
+function ScoreRing({ score }: { score: number | null }) {
   return (
-    <div className="score-ring" style={{ "--score": `${score * 3.6}deg` } as React.CSSProperties}>
+    <div className="score-ring" style={{ "--score": `${(score ?? 0) * 3.6}deg` } as React.CSSProperties}>
       <div>
-        <strong>{score}</strong>
-        <span>/100 fit</span>
+        <strong>{score ?? "–"}</strong>
+        <span>{score === null ? "not scored" : "/100 fit"}</span>
       </div>
     </div>
   );
@@ -50,7 +51,7 @@ export default function Home() {
 
   function exportReport() {
     const rows = result.requirements.map((item) => `| ${item.skill} | ${item.priority} | ${statusLabels[item.status]} | ${item.confidence}% | ${item.evidence.replace(/\|/g, "/")} |`).join("\n");
-    const report = `# ProofPath AI — Evidence Report\n\nGenerated locally on ${new Date().toLocaleDateString()}\n\n## Role alignment\n\n- Fit score: ${result.score}/100\n- Must-have coverage: ${result.mustHaveCoverage}%\n- Evidence health: ${result.evidenceHealth}%\n- Model confidence: ${result.confidence}%\n- Evidence model: ${MODEL_INFO.name}\n- Decision threshold: ${MODEL_INFO.decisionThreshold}%\n\n## Requirement map\n\n| Requirement | Priority | Verdict | Confidence | Evidence |\n|---|---|---|---|---|\n${rows}\n\n## Guardrails\n\n${result.guardrails.map((item) => `- ${item}`).join("\n")}\n\n## Next actions\n\n${result.nextActions.map((item, index) => `${index + 1}. ${item}`).join("\n")}\n\n## Interview practice\n\n${result.interviewQuestions.map((item) => `- ${item}`).join("\n")}\n\n---\nBuilt by Vishwanth Vulli · vullivishwanth@gmail.com\n`;
+    const report = `# ProofPath AI — Evidence Report\n\nGenerated locally on ${new Date().toLocaleDateString()}\n\n## Role alignment\n\n- Fit score: ${result.requirements.length ? `${result.score}/100` : "not scored"}\n- Must-have coverage: ${result.mustHaveCoverage}%\n- Evidence health: ${result.evidenceHealth}%\n- Model confidence: ${result.confidence}%\n- Evidence model: ${MODEL_INFO.name}\n- Decision threshold: ${MODEL_INFO.decisionThreshold}%\n\n## Requirement map\n\n| Requirement | Priority | Verdict | Confidence | Evidence |\n|---|---|---|---|---|\n${rows}\n\n## Guardrails\n\n${result.guardrails.map((item) => `- ${item}`).join("\n")}\n\n## Next actions\n\n${result.nextActions.map((item, index) => `${index + 1}. ${item}`).join("\n")}\n\n## Interview practice\n\n${result.interviewQuestions.map((item) => `- ${item}`).join("\n")}\n\n---\nBuilt by Vishwanth Vulli · vullivishwanth@gmail.com\n`;
     const url = URL.createObjectURL(new Blob([report], { type: "text/markdown" }));
     const anchor = document.createElement("a");
     anchor.href = url;
@@ -114,7 +115,7 @@ export default function Home() {
         </div>
 
         <div className="action-row">
-          <div className="local-note"><span className="lock-icon">LOCAL</span><span><b>Your documents stay here.</b>Nothing is uploaded from this browser session.</span></div>
+          <div className="local-note"><span className="lock-icon">LOCAL</span><span><b>Your documents stay here.</b>The analysis runs in your browser. Only the optional AI draft sends one line, when you click it.</span></div>
           {notice && <p className="notice" role="status">{notice}</p>}
           <button className="primary-button" onClick={runAnalysis}>Show me the proof <span>→</span></button>
         </div>
@@ -131,10 +132,10 @@ export default function Home() {
 
         <div className="score-grid">
           <article className="fit-card">
-            <ScoreRing score={result.score} />
+            <ScoreRing score={result.requirements.length ? result.score : null} />
             <div>
               <span className="card-kicker">The headline, not the whole story</span>
-              <h3>{result.score >= 75 ? "Strong foundation" : result.score >= 55 ? "Promising, with gaps" : "Needs focused proof"}</h3>
+              <h3>{!result.requirements.length ? "Not enough to score" : result.score >= 75 ? "Strong foundation" : result.score >= 55 ? "Promising, with gaps" : "Needs focused proof"}</h3>
               <p>This is a starting point, not a hiring prediction. Demonstrated outcomes matter more than keyword presence.</p>
             </div>
           </article>
@@ -168,6 +169,7 @@ export default function Home() {
         ))}
 
         {resultView === "plan" && (
+          <>
           <div className="plan-grid">
             <article className="plan-card guardrail-card">
               <span className="plan-number">A · Claim guardrails</span><h3>What not to overstate</h3>
@@ -182,6 +184,8 @@ export default function Home() {
               <ul>{result.interviewQuestions.map((item) => <li key={item}>{item}</li>)}</ul>
             </article>
           </div>
+          <DraftCoach weak={result.requirements.filter((item) => item.status === "claimed")} />
+          </>
         )}
 
         {resultView === "reliability" && (
@@ -232,7 +236,7 @@ export default function Home() {
 
       <footer className="shell">
         <a className="brand footer-brand" href="#workspace"><span className="brand-mark">P</span><span>ProofPath AI</span></a>
-        <p>Built by Vishwanth Vulli · <a href="mailto:vullivishwanth@gmail.com">vullivishwanth@gmail.com</a><br />Grounded guidance. No fabricated experience. No resume data leaves your device.</p>
+        <p>Built by Vishwanth Vulli · <a href="mailto:vullivishwanth@gmail.com">vullivishwanth@gmail.com</a><br />Grounded guidance. No fabricated experience. Analysis stays on your device.</p>
         <a href="#workspace">Run another analysis ↑</a>
       </footer>
     </main>

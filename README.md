@@ -14,7 +14,7 @@ Students are often pushed toward two bad choices: undersell real work or copy po
 
 > What does this resume actually prove for this specific role?
 
-The product is local-first. Resume and job-description text stay in the browser; the deployed experience needs no account, API key, paid model, or server-side resume storage.
+The product is local-first. The analysis runs in the browser and needs no account or API key. One optional feature, the AI draft, sends a single resume line to a language model when the user clicks its button. Nothing is stored.
 
 ## What works today
 
@@ -28,6 +28,8 @@ The product is local-first. Resume and job-description text stay in the browser;
 - Exportable Markdown evidence report
 - Built-in evaluation on 32 held-out labeled cases, separate from 24 training examples
 - Empty-input, weak-input, token-boundary, and unsupported-requirement handling
+- Joins bullets that a PDF copy split over several lines
+- Optional AI drafts for weak bullets, with a check that blocks invented numbers and skills
 - Responsive and keyboard-accessible UI
 
 ## How the AI works
@@ -61,6 +63,14 @@ The 32 synthetic test cases are never used to fit the classifier. They include t
 
 One conservative miss remains visible: “Worked with PostgreSQL” stays **Claim only** because it has no concrete action or outcome. In a career product, I prefer that false negative to invented proof.
 
+## Optional AI drafts
+
+The action plan can ask a language model to rewrite a weak bullet. The server then checks the draft against the original line. It blocks a draft that adds a number or a listed skill the student did not write, and it requires a blank such as `[what you built]` when the line describes no work.
+
+The check knows only the skills in the ontology, so students should still read every draft.
+
+To turn it on, copy `.env.example` to `.env.local` and set `LLM_BASE_URL`, `LLM_API_KEY` and `LLM_MODEL`. Any provider with an OpenAI-compatible chat completions API works. Without these values, the feature stays hidden.
+
 ## Run locally
 
 ```bash
@@ -68,7 +78,7 @@ npm ci
 npm run dev
 ```
 
-Then open the local URL printed by the development server. Run the complete production checks with:
+Then open http://localhost:3000. Run every check with:
 
 ```bash
 npm test
@@ -79,7 +89,9 @@ npm test
 ```text
 app/page.tsx           Product UI and interactions
 app/globals.css        Responsive visual system
+app/api/draft          Optional AI draft endpoint
 lib/engine.ts          Ontology, classifier, planner, and evaluation cases
+lib/grounding.ts       Checks AI drafts against the original line
 scripts/evaluate.mjs   Evaluation regression guard
 docs/MODEL_CARD.md     Model purpose, data, metrics, and limits
 docs/PITCH.md          Timed five-minute demo script
@@ -92,7 +104,7 @@ docs/                  Architecture, evaluation, and failure notes
 2. **Prefer abstention.** Unknown or weak input produces a warning, not a confident narrative.
 3. **Do not fabricate.** Missing skills stay gaps; adjacent skills remain explicitly adjacent.
 4. **Measure a narrow task honestly.** Evaluation reports what the synthetic set measures—and what it does not.
-5. **Keep personal data local.** No resume text is sent to an external service.
+5. **Keep personal data local.** The analysis sends nothing. The optional AI draft sends one line, only on click.
 
 ## Limits and next steps
 
